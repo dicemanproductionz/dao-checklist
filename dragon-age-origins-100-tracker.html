@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dragon Age: Origins — 100% Warden's Ledger</title>
+<style>
+  :root{
+    --ink:#e8ddc7;          /* parchment text */
+    --ink-dim:#a99d83;
+    --bg:#14110d;           /* near-black vellum */
+    --panel:#1d1812;        /* raised panel */
+    --panel-2:#241d15;
+    --line:#3a2f22;         /* hairline */
+    --warden:#3b6ea5;       /* grey warden blue */
+    --warden-bright:#6fa8d6;
+    --blood:#9c2b22;        /* danger / blood */
+    --blood-bright:#d4554a;
+    --gold:#c9a35b;         /* accent gold */
+    --green:#6b8f4e;        /* done */
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --body:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(1200px 600px at 50% -10%, #221a12 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);font-family:var(--body);line-height:1.5;
+    font-size:15px;
+  }
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---------- header ---------- */
+  header{
+    padding:48px 20px 28px;text-align:center;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#1a140d,transparent);
+  }
+  .eyebrow{font-family:var(--mono);letter-spacing:.32em;text-transform:uppercase;
+    font-size:11px;color:var(--warden-bright);margin-bottom:14px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,6vw,52px);
+    margin:0 0 6px;letter-spacing:.01em;line-height:1.05}
+  h1 .sub{display:block;font-size:.42em;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--gold);margin-top:14px;font-family:var(--mono);font-weight:400}
+  .tagline{color:var(--ink-dim);max-width:620px;margin:16px auto 0;font-size:14px}
+
+  /* ---------- overall progress ---------- */
+  .progwrap{max-width:920px;margin:26px auto 0;padding:0 20px}
+  .progbar-shell{height:14px;background:#0d0a07;border:1px solid var(--line);
+    border-radius:2px;overflow:hidden;position:relative}
+  .progbar{height:100%;width:0;background:linear-gradient(90deg,var(--warden),var(--warden-bright));
+    transition:width .5s ease}
+  .progmeta{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;
+    font-family:var(--mono);font-size:12px;color:var(--ink-dim)}
+  .progmeta b{color:var(--gold);font-size:15px}
+
+  /* ---------- layout ---------- */
+  main{max-width:920px;margin:0 auto;padding:30px 20px 100px}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 8px;align-items:center}
+  .toolbar button{font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;background:var(--panel);color:var(--ink-dim);
+    border:1px solid var(--line);padding:8px 12px;border-radius:3px;cursor:pointer}
+  .toolbar button:hover{color:var(--ink);border-color:var(--warden)}
+  .toolbar .right{margin-left:auto;color:var(--ink-dim);font-size:11px;font-family:var(--mono)}
+
+  /* ---------- panels (info blocks) ---------- */
+  .note{border:1px solid var(--line);border-left-width:3px;border-radius:4px;
+    padding:14px 16px;margin:14px 0;background:var(--panel)}
+  .note h4{margin:0 0 6px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase}
+  .note p{margin:6px 0;font-size:13.5px;color:var(--ink)}
+  .note.blood{border-left-color:var(--blood-bright);background:#1f110e}
+  .note.blood h4{color:var(--blood-bright)}
+  .note.warden{border-left-color:var(--warden);background:#101620}
+  .note.warden h4{color:var(--warden-bright)}
+  .note.gold{border-left-color:var(--gold);background:#1c1709}
+  .note.gold h4{color:var(--gold)}
+  .note ul{margin:6px 0 2px;padding-left:18px;font-size:13.5px}
+  .note li{margin:4px 0}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+    text-transform:uppercase;padding:2px 6px;border-radius:2px;vertical-align:middle;
+    margin-left:6px;border:1px solid}
+  .tag.miss{color:var(--blood-bright);border-color:var(--blood);background:#24100d}
+  .tag.secret{color:var(--gold);border-color:#5c4a1f;background:#1c1709}
+  .tag.glitch{color:var(--warden-bright);border-color:var(--warden);background:#0f1822}
+  .tag.diff{color:#d99; border-color:#643; background:#1d1110}
+
+  /* ---------- section / act ---------- */
+  .act{margin:34px 0 0}
+  .act-head{display:flex;align-items:baseline;gap:14px;cursor:pointer;
+    padding:12px 14px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);
+    user-select:none}
+  .act-head:hover{border-color:var(--warden)}
+  .act-num{font-family:var(--mono);font-size:12px;color:var(--warden-bright);
+    border:1px solid var(--warden);border-radius:3px;padding:2px 7px}
+  .act-title{font-family:var(--serif);font-size:21px;font-weight:600;flex:1}
+  .act-count{font-family:var(--mono);font-size:12px;color:var(--ink-dim)}
+  .act-chev{transition:transform .25s;color:var(--ink-dim)}
+  .act.collapsed .act-chev{transform:rotate(-90deg)}
+  .act.collapsed .act-body{display:none}
+  .act-body{padding:6px 2px 4px}
+
+  /* ---------- achievement row ---------- */
+  .ach{display:flex;gap:12px;padding:11px 12px;border-bottom:1px solid var(--line);
+    align-items:flex-start}
+  .ach:last-child{border-bottom:none}
+  .ach label{position:relative;flex-shrink:0;cursor:pointer;width:22px;height:22px;margin-top:1px}
+  .ach input{position:absolute;opacity:0;width:22px;height:22px;cursor:pointer;margin:0}
+  .box{width:22px;height:22px;border:1.5px solid var(--ink-dim);border-radius:4px;
+    display:flex;align-items:center;justify-content:center;transition:all .15s;background:#0d0a07}
+  .box::after{content:"";width:11px;height:6px;border-left:2px solid var(--bg);
+    border-bottom:2px solid var(--bg);transform:rotate(-45deg) scale(0);transition:transform .15s;
+    margin-top:-2px}
+  .ach input:checked + .box{background:var(--green);border-color:var(--green)}
+  .ach input:checked + .box::after{transform:rotate(-45deg) scale(1)}
+  .ach input:focus-visible + .box{outline:2px solid var(--warden-bright);outline-offset:2px}
+  .ach-text{flex:1;min-width:0}
+  .ach-name{font-weight:600;font-size:14.5px}
+  .ach-gs{font-family:var(--mono);font-size:11px;color:var(--gold);margin-left:7px}
+  .ach-desc{color:var(--ink-dim);font-size:13px;margin-top:2px}
+  .ach-how{font-size:13px;margin-top:6px;color:var(--ink);
+    border-left:2px solid var(--line);padding-left:10px}
+  .ach.done .ach-name{color:var(--ink-dim);text-decoration:line-through;
+    text-decoration-color:var(--line)}
+
+  /* counters */
+  .counter{display:inline-flex;align-items:center;gap:8px;margin-top:8px;
+    background:#0d0a07;border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+  .counter button{width:24px;height:24px;border:1px solid var(--line);background:var(--panel);
+    color:var(--ink);border-radius:3px;font-size:15px;cursor:pointer;line-height:1}
+  .counter button:hover{border-color:var(--warden);color:var(--warden-bright)}
+  .counter .val{font-family:var(--mono);font-size:13px;min-width:62px;text-align:center}
+  .counter .lbl{font-family:var(--mono);font-size:10px;color:var(--ink-dim);
+    text-transform:uppercase;letter-spacing:.08em}
+
+  /* sub-checklist (traveler / recruiter) */
+  .subgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin:8px 0 2px}
+  @media(max-width:560px){.subgrid{grid-template-columns:1fr}}
+  .subitem{display:flex;gap:9px;align-items:flex-start;padding:5px 0;font-size:13px}
+  .subitem label{position:relative;width:18px;height:18px;flex-shrink:0;cursor:pointer;margin-top:1px}
+  .subitem input{position:absolute;opacity:0;width:18px;height:18px;cursor:pointer;margin:0}
+  .sbox{width:18px;height:18px;border:1.5px solid var(--ink-dim);border-radius:3px;background:#0d0a07;
+    display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .sbox::after{content:"";width:8px;height:4px;border-left:2px solid var(--bg);
+    border-bottom:2px solid var(--bg);transform:rotate(-45deg) scale(0);transition:transform .15s;margin-top:-1px}
+  .subitem input:checked + .sbox{background:var(--warden);border-color:var(--warden)}
+  .subitem input:checked + .sbox::after{transform:rotate(-45deg) scale(1)}
+  .subitem.miss .sbox{border-color:var(--blood)}
+  .subitem .stext{flex:1}
+  .subitem .stext .q{color:var(--ink-dim);font-size:11.5px}
+  .subitem.checked .stext{color:var(--ink-dim);text-decoration:line-through;text-decoration-color:var(--line)}
+  .sub-sublabel{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--blood-bright);margin:14px 0 2px}
+  .sub-sublabel.safe{color:var(--green)}
+
+  details.build{border:1px solid var(--line);border-radius:5px;margin:12px 0;background:var(--panel)}
+  details.build summary{cursor:pointer;padding:11px 14px;font-family:var(--serif);font-size:16px;
+    font-weight:600;list-style:none}
+  details.build summary::-webkit-details-marker{display:none}
+  details.build summary::before{content:"⚔ ";color:var(--warden-bright)}
+  details.build[open] summary{border-bottom:1px solid var(--line)}
+  .build-body{padding:8px 16px 14px;font-size:13.5px}
+  .build-body p{margin:8px 0}
+  .build-body b{color:var(--warden-bright)}
+  .build-body .step{font-family:var(--mono);font-size:11px;color:var(--gold)}
+
+  footer{text-align:center;padding:30px 20px 60px;color:var(--ink-dim);font-size:12px;
+    border-top:1px solid var(--line);font-family:var(--mono)}
+  a{color:var(--warden-bright)}
+
+  .quicknav{position:sticky;top:0;z-index:50;background:rgba(20,17,13,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 14px;
+    display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+  .quicknav a{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--ink-dim);text-decoration:none;padding:4px 8px;border:1px solid transparent;border-radius:3px}
+  .quicknav a:hover{color:var(--ink);border-color:var(--line)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">The Warden's Ledger · Xbox 360</div>
+  <h1>Dragon Age: Origins
+    <span class="sub">Complete 1750ᴳ Achievement Route</span>
+  </h1>
+  <p class="tagline">Every achievement, in the fastest order, with build orders, glitches, save-points and the missable traps that force replays. Progress saves to this device automatically.</p>
+  <div class="progwrap">
+    <div class="progbar-shell"><div class="progbar" id="progbar"></div></div>
+    <div class="progmeta">
+      <span><b id="pdone">0</b> / <span id="ptotal">0</span> achievements</span>
+      <span><b id="pgs">0</b> / 1750 Gamerscore</span>
+    </div>
+  </div>
+</header>
+
+<nav class="quicknav" id="quicknav"></nav>
+
+<main id="main"></main>
+
+<footer>
+  Built for Matt · base game + all DLC · click an act header to collapse · data stored locally in your browser
+</footer>
+
+<script>
+/* ============================================================
+   DATA MODEL
+   type: "ach"     -> standard checkbox achievement
+         "counter" -> achievement with a running tally
+         "sub"      -> achievement with its own sub-checklist
+   ============================================================ */
+
+const ACTS = [
+/* ---------------- ORIENTATION ---------------- */
+{
+  id:"start", num:"00", title:"Before You Begin — Read This First", count:false,
+  notes:[
+    {cls:"gold", h:"Set difficulty to Casual", html:"No base-game achievement is difficulty-locked. Play the whole main game on the easiest setting. Difficulty <b>only</b> matters for two DLC fights — <b>Grim Reaper</b> (Golems of Amgarrak) and <b>Varterral's Fall</b> (Witch Hunt) — where you bump it up for that one fight, then drop it back."},
+    {cls:"warden", h:"The minimum-run structure", html:"<b>1 real playthrough</b> (female mage) does ~85% of the list. Everything else is short throwaways: 3 class-cap characters (warrior / rogue / mage) via the XP glitch, 4 origin intros you delete after the achievement pops, and 1 short male character for Morrigan's romance — which you can fold onto a male class-cap throwaway so it isn't a separate character at all."},
+    {cls:"blood", h:"Do glitch setup OFFLINE first (optional but ideal)", html:"The Lothering <i>Traps Are a Girl's Best Friend</i> farm and steal-based gold tricks were patched once you connect to Xbox Live. The two exploits that matter most — <b>Tainted Blood XP</b> and <b>spec buy-back</b> — still work patched. If you can do one offline session, grab the patched-away ones risk-free; achievements still unlock offline and sync on reconnect."},
+    {cls:"blood", h:"The save discipline that prevents replays", html:"Keep <b>3 rotating hard saves</b>. At every branching quest, make a <i>named</i> hard save before the final decision (e.g. PRE-WEREWOLF-DOOR): take choice A → achievement pops → reload → take choice B → second pops → continue with whichever you want canon. <b>At the ending, load your manual pre-battle save, NOT the epilogue auto-save</b> — the auto-save can award the wrong ending achievement on Xbox."},
+    {cls:"blood", h:"Hard gate: finish side content BEFORE the Landsmeet endgame", html:"Once the Landsmeet concludes and you march on Denerim, side quests, boards, Traveler areas and romances all close. Complete <b>Traveler, Mercenary, all romances, all boards</b> before committing to the final march. The Fade (Broken Circle) is a separate point of no return — see the Traveler section."}
+  ],
+  items:[]
+},
+
+/* ---------------- ORIGINS ---------------- */
+{
+  id:"origins", num:"01", title:"Origin Stories", count:true,
+  notes:[{cls:"warden",h:"How",html:"Six achievements, one per origin. Play your <b>main</b> as one (female mage = Magi or Human Noble). For the other five, create a character, play only until the origin completes and the achievement pops, then delete. Dalish Elf and Human Noble are the quickest."}],
+  items:[
+    {id:"o_hn", name:"Last of Your Line", gs:10, desc:"Completed the Human Noble origin"},
+    {id:"o_de", name:"Corrupted", gs:10, desc:"Completed the Dalish Elf origin"},
+    {id:"o_ce", name:"Conscripted", gs:10, desc:"Completed the City Elf origin"},
+    {id:"o_mg", name:"Harrowed", gs:10, desc:"Completed the Magi origin"},
+    {id:"o_dc", name:"Casteless", gs:10, desc:"Completed the Dwarf Commoner origin"},
+    {id:"o_dn", name:"Kinslayer", gs:10, desc:"Completed the Dwarf Noble origin"},
+    {id:"bloodied", name:"Bloodied", gs:10, desc:"Completed an origin without the main character ever falling",
+      how:"Do this on your short Human Noble intro — low threat, fast. Reload if you go down."}
+  ]
+},
+
+/* ---------------- GLITCHES ---------------- */
+{
+  id:"glitches", num:"02", title:"The Glitches That Reshape the Route", count:false,
+  notes:[
+    {cls:"warden",h:"1 · Tainted Blood infinite XP",html:"<span class='tag glitch'>still works patched</span> In the Korcari Wilds (Ostagar, every origin funnels here), collect all 3 vials of darkspawn blood <b>without</b> picking up the Grey Warden treaties. Talk to Duncan → choose <i>“We have the blood, but not the scrolls.”</i> XP is granted; repeat as many times as you like to hit the level cap in minutes. <b>This solves the three level-20 achievements</b> — spin up a warrior, rogue and mage throwaway, glitch each to 20, pop the achievement, delete."},
+    {cls:"warden",h:"2 · Specialization buy-back",html:"<span class='tag glitch'>still works patched</span> Save in front of a vendor selling a specialization manual. Buy it (spec unlocks) → reload. The spec stays unlocked and your gold returns. Do it twice with any two Bodahn manuals → <b>Veteran + Elite</b> for free."},
+    {cls:"warden",h:"3 · Easy gold / Bodahn duplication",html:"<span class='tag glitch'>still works patched</span> Buy an item from Bodahn at camp, travel anywhere and return — he still has it. Stockpile <b>gift items</b> (speeds romances) and herbs (for the Tinkerer craft)."},
+    {cls:"blood",h:"4 · Lothering 'Traps' farm",html:"<span class='tag diff'>offline only — patched online</span> The <i>Traps Are a Girl's Best Friend</i> quest in Lothering can be repeated for gold/XP, but only before connecting to Live. Skip if you're already online."}
+  ],
+  items:[]
+},
+
+/* ---------------- MAIN RUN: CAMP CLUSTER ---------------- */
+{
+  id:"camp", num:"03", title:"First Camp Visit — Do All of These at Once", count:true,
+  notes:[{cls:"gold",h:"One stop, five achievements",html:"As soon as you reach Party Camp after Lothering, knock out this whole cluster so none get forgotten."}],
+  items:[
+    {id:"educated", name:"Educated", gs:15, desc:"Used a tome to improve the main character",
+      how:"Buy any tome and use it on yourself. One is available early."},
+    {id:"tinkerer", name:"Tinkerer", gs:10, desc:"Crafted an item",
+      how:"Buy herbs + a flask, craft a health poultice from the Herbalism menu."},
+    {id:"veteran", name:"Veteran", gs:25, desc:"Learned a specialization",
+      how:"Buy-back glitch on any Bodahn manual."},
+    {id:"elite", name:"Elite", gs:30, desc:"Learned two specializations",
+      how:"Buy-back glitch on a second manual."}
+  ]
+},
+
+/* ---------------- BUILDS ---------------- */
+{
+  id:"builds", num:"04", title:"Build Orders", count:false,
+  notes:[{cls:"warden",h:"Why these",html:"Arcane Warrior / Blood Mage is the lowest-death, fastest clear — it protects Bloodied and erases reloads. Warrior and rogue builds are for the level-20 throwaways (or if you just want to play them properly)."}],
+  items:[],
+  builds:[
+    {name:"Main — Arcane Warrior / Blood Mage (Mage)", body:`
+      <p class="step">ATTRIBUTES</p>
+      <p>Almost everything into <b>Magic</b>. ~4–6 into <b>Willpower</b> early for mana, then stop. Once Arcane Warrior is active, Magic scales gear and defence — you become a heavy-armoured tank-mage with zero Strength/Dex.</p>
+      <p class="step">SPECIALIZATIONS</p>
+      <p><b>Arcane Warrior</b> (statue in the Brecilian Forest ruins — costs a blood sample) + <b>Blood Mage</b> (desire demon in Arl of Redcliffe's Fade, or in Broken Circle). Or just buy-back any two manuals for Veteran/Elite and grab the real specs later.</p>
+      <p class="step">SPELL ORDER</p>
+      <p>1. Survival: Heal, Flame Blast. &nbsp; 2. Crowd clear: Fireball → Cone of Cold → Tempest → Blizzard (<b>Blizzard + Tempest = Storm of the Century</b>, deletes packs and feeds your darkspawn count). 3. <b>Heavy Hitter</b>: Cone of Cold to freeze a boss → Stonefist/melee crit to shatter for 250+. 4. Arcane core: Combat Magic + Shimmering Shield.</p>
+      <p class="step">PLAYSTYLE</p>
+      <p>Combat Magic on, heavy armour equipped, melee the front line while casting. You almost never fall.</p>`},
+    {name:"Throwaway — Two-Handed Berserker / Reaver (Warrior)", body:`
+      <p class="step">ATTRIBUTES</p>
+      <p><b>Strength</b> primary, <b>Constitution</b> secondary. Ignore Magic/Cunning.</p>
+      <p class="step">SPECIALIZATIONS</p>
+      <p>Berserker (Oghren / Orzammar trainer) + Reaver (Warden's Keep DLC, Avernus — also pops <b>Diabolist</b>). Highest raw damage in the game.</p>
+      <p class="step">TALENTS</p>
+      <p>Full Two-Handed tree: Pommel Strike, Sunder Arms, Critical Strike, Powerful, Two-Handed Strength. A single Mighty Blow crit makes <b>Heavy Hitter</b> trivial. If you only need level 20, just XP-glitch and spec enough to function.</p>`},
+    {name:"Throwaway — Dual-Wield Assassin / Duelist (Rogue)", body:`
+      <p class="step">ATTRIBUTES</p>
+      <p><b>Dexterity</b> primary, <b>Cunning</b> secondary (Lethality makes Cunning drive damage). Great Coercion carrier if you have persuasion counts left.</p>
+      <p class="step">SPECIALIZATIONS</p>
+      <p>Assassin (Zevran / manual) + Duelist (Isabela in the Pearl, Denerim).</p>
+      <p class="step">TALENTS</p>
+      <p>Dual-Weapon tree: Dual Striking, Riposte, Momentum, Whirlwind. Mark of Death + backstab crit = easy <b>Heavy Hitter</b>. For the cap, XP-glitch to 20 and delete.</p>`}
+  ]
+},
+
+/* ---------------- STORY & BRANCHES ---------------- */
+{
+  id:"story", num:"05", title:"Main Quests & Branching Choices", count:true,
+  notes:[
+    {cls:"blood",h:"Save-scum every pair",html:"For each branching quest below, make a named hard save before the final decision, take one side, reload, take the other. Both achievements stay unlocked."},
+    {cls:"gold",h:"Don't forget the secret kill",html:"<b>Dragonslayer</b> (the high dragon at the Urn) is entirely skippable and is a secret achievement — deliberately kill it during the Urn quest."}
+  ],
+  items:[
+    {id:"ostagar", name:"Last of the Wardens", gs:20, desc:"Completed Ostagar"},
+    {id:"standard", name:"Standard-Bearer", gs:20, desc:"Recruited all possible treaty allies",
+      how:"Must complete ALL four ally questlines in one run: mages/templars, dwarves, Dalish, Redcliffe."},
+    {id:"redcliffe", name:"Hero of Redcliffe", gs:20, desc:"Completed The Arl of Redcliffe"},
+    {id:"landsmeet", name:"Rabble-Rouser", gs:20, desc:"Completed The Landsmeet"},
+    {id:"dragon", name:"Dragonslayer", gs:30, desc:"Defeated the dragon guarding the Urn", secret:true, miss:true,
+      how:"Optional high dragon at the Urn of Sacred Ashes. Easy to miss entirely."},
+    // branching
+    {id:"mages", name:"Magic Sympathizer", gs:20, desc:"Sided with the mages in Broken Circle"},
+    {id:"templars", name:"Annulment Invoker", gs:20, desc:"Sided with the templars in Broken Circle"},
+    {id:"werewolf", name:"Slayer", gs:20, desc:"Sided with the werewolves in Nature of the Beast",
+      how:"Needs high Coercion to persuade the werewolves. Save before the werewolf-lair door."},
+    {id:"elves", name:"Poacher", gs:20, desc:"Sided with the elves in Nature of the Beast"},
+    {id:"cult", name:"Sacrilegious", gs:20, desc:"Sided with the Cult of Andraste (Urn)"},
+    {id:"defycult", name:"Ceremonialist", gs:20, desc:"Defied the Cult of Andraste (Urn)"},
+    {id:"bhelen", name:"Bhelen's Ally", gs:20, desc:"Sided with Bhelen (Paragon of Her Kind)"},
+    {id:"harrowmont", name:"Harrowmont's Ally", gs:20, desc:"Sided with Harrowmont (Paragon of Her Kind)"},
+    {id:"anvildestroy", name:"Liberator", gs:20, desc:"Destroyed the Anvil of the Void"},
+    {id:"anvilkeep", name:"Pragmatist", gs:20, desc:"Preserved the Anvil of the Void"}
+  ]
+},
+
+/* ---------------- ENDINGS ---------------- */
+{
+  id:"endings", num:"06", title:"Endgame — Perfectionist & Both Endings", count:true,
+  notes:[
+    {cls:"blood",h:"Load the manual save, not the auto-save",html:"On Xbox 360, loading the Epilogue auto-save can award the WRONG ending achievement (especially if you did the Dark Ritual), forcing a replay from before the Archdemon. Always reload your own <b>pre-battle hard save</b> to control the outcome."},
+    {cls:"warden",h:"Perfectionist on console",html:"Effectively needs the two console endings below. Hard-save before the final battle: do one → reload → do the other. Make ally-saving choices at Denerim's gates for Defender along the way."}
+  ],
+  items:[
+    {id:"darkpromise", name:"A Dark Promise", gs:50, desc:"Did Morrigan's ritual, killed the Archdemon and survived", secret:true},
+    {id:"sacrifice", name:"The Ultimate Sacrifice", gs:50, desc:"The Warden died killing the Archdemon", secret:true},
+    {id:"perfectionist", name:"Perfectionist", gs:50, desc:"Discovered all possible endings",
+      how:"Unlocks once you have both endings above (importing into Awakening also grants it)."},
+    {id:"defender", name:"Defender", gs:20, desc:"Preserved half the troops at Denerim's gates", secret:true,
+      how:"Make the choices that keep allies alive during the final battle."}
+  ]
+},
+
+/* ---------------- SKILLS / COUNTERS ---------------- */
+{
+  id:"counters", num:"07", title:"Coercion, Kills & Boards (Tallies)", count:true,
+  notes:[{cls:"warden",h:"Coercion is your first skill",html:"It governs both Persuade and Intimidate. Save-scum nodes to bank both. Intimidate prompts are rarer — take them whenever they appear. On Xbox, darkspawn kills count only for <b>your Warden's own kills</b>."}],
+  items:[
+    {id:"persuasive", name:"Persuasive", gs:10, desc:"5 difficult Persuasion successes", counter:{target:5, label:"persuades"}},
+    {id:"silvertongue", name:"Silver Tongued", gs:20, desc:"25 difficult Persuasion successes", counter:{target:25, label:"persuades"}},
+    {id:"bully", name:"Bully", gs:10, desc:"5 difficult Intimidate successes", counter:{target:5, label:"intimidates"}},
+    {id:"menacing", name:"Menacing", gs:20, desc:"10 difficult Intimidate successes", counter:{target:10, label:"intimidates"}},
+    {id:"greywarden", name:"Grey Warden", gs:20, desc:"Killed 100 darkspawn", counter:{target:100, label:"kills"}},
+    {id:"masterwarden", name:"Master Warden", gs:25, desc:"Killed 500 darkspawn", counter:{target:500, label:"kills"}},
+    {id:"blightqueller", name:"Blight-Queller", gs:25, desc:"Killed 1000 darkspawn (Warden's own kills)", counter:{target:1000, label:"kills"}},
+    {id:"mercenary", name:"Mercenary", gs:20, desc:"Completed 15 job-board quests", counter:{target:15, label:"jobs"}},
+    {id:"pilgrim", name:"Pilgrim", gs:10, desc:"Completed a Chanter's Board quest"},
+    {id:"heavyhitter", name:"Heavy Hitter", gs:10, desc:"Inflicted 250 damage with a single hit",
+      how:"Force it: mage = Cone of Cold freeze → shatter; warrior = two-hander crit. Do it on a boss if it hasn't popped by endgame."}
+  ]
+},
+
+/* ---------------- TRAVELER ---------------- */
+{
+  id:"traveler", num:"08", title:"Traveler — The #1 Replay Trap", count:true,
+  notes:[
+    {cls:"blood",h:"Watch the % under Heroic Accomplishments",html:"Same screen as Quests/Codex, right-hand side. It pops in the 90s%, but a single missed REQUIRED area blocks it entirely. This is the most common forced-replay achievement in the game."},
+    {cls:"blood",h:"The Fade is the killer",html:"Broken Circle's Fade can't be revisited. Visit every Fade zone — every mouse hole, every big door, and especially the <b>Spirit Door</b>. Point of no return: boarding the <b>Lake Calenhad ferry</b> commits you to finishing Broken Circle."},
+    {cls:"warden",h:"Reassurance",html:"Origin-only areas (Castle Cousland, the mage-tower basement) are NOT required — a non-mage is fine. DLC areas are NOT required either."}
+  ],
+  items:[
+    {id:"traveler", name:"Traveler", gs:35, desc:"Set foot in every required area",
+      sub:[
+        {head:"Unmissable — visit in normal play", safe:true, list:[
+          "Ostagar","Korcari Wilds","Flemeth's Hut","Tower of Ishal","Lothering","Dane's Refuge","Lothering Chantry",
+          "Party Camp","Redcliffe Village","Redcliffe Chantry","Blacksmith's Store","Redcliffe Tavern",
+          "Circle Tower (all floors)","The Fade — all zones (incl. Spirit Door)","Lake Calenhad Docks",
+          "Brecilian Outskirts","Dalish Camp","West Brecilian Forest","East Brecilian Forest","Elven Ruins (upper & lower)","Werewolf Lair",
+          "Orzammar Commons","Proving Grounds","Dust Town","Diamond Quarter","Deep Roads","Dead Trenches","Anvil of the Void",
+          "Denerim Market District","Elven Alienage","Arl of Denerim's Estate","Royal Palace","Fort Drakon (both parts)"
+        ]},
+        {head:"Missable — quest-gated, easy to skip", miss:true, list:[
+          "The Pearl — 'Pearls Before Swine'",
+          "Dirty Back Alley — 'Back Alley Justice'",
+          "Rundown Back Streets — 'Back Alley Justice'",
+          "Dark Alley — 'Back Alley Justice'",
+          "Deserted Building — 'The Last Request' (Ser Friden's corpse)",
+          "Abandoned Orphanage — 'Something Wicked' (Ser Otto, Alienage)",
+          "Warehouse — Anora rescue chain",
+          "Battlefield — 'Brothers and Sons' (Redcliffe board)",
+          "Refugees — 'Desperate Haven' (Redcliffe board)",
+          "Caravan — 'Caravan Down' (Redcliffe board)",
+          "Civil War — 'Loghain's Push' (Denerim board)",
+          "Royal Palace District — optional during The Final Battle"
+        ]}
+      ]}
+  ]
+},
+
+/* ---------------- RECRUITER / ROMANCE ---------------- */
+{
+  id:"people", num:"09", title:"Companions & Romances", count:true,
+  notes:[
+    {cls:"warden",h:"Recruiter — all 9 across playthroughs",html:"Grab every companion; several are missable if you walk past them."},
+    {cls:"blood",h:"Romance warnings",html:"<b>Leliana is the fragile one</b> — romance her FIRST / as your only active romance that run; breaking up with someone else to pursue her corrupts her conversation chain. <b>Female main</b> gets Alistair + Leliana + Zevran; <b>Morrigan is male-only</b> (fold onto a male class-cap throwaway). Gift purple 'Gift' items from the Other tab to raise approval fast."}
+  ],
+  items:[
+    {id:"recruiter", name:"Recruiter", gs:25, desc:"Recruited all party members across playthroughs",
+      sub:[{head:"Roster", list:[
+        "Dog (Ostagar — Mabari)","Alistair (Ostagar, story)","Morrigan (Flemeth's Hut, story)",
+        "Sten (Lothering — in the cage) ⚠ missable","Leliana (Dane's Refuge, Lothering) ⚠ missable",
+        "Wynne (Circle Tower)","Zevran (road ambush — spare him) ⚠ missable",
+        "Oghren (Orzammar)","Shale (The Stone Prisoner DLC)"
+      ]}]},
+    {id:"romantic", name:"Hopelessly Romantic", gs:25, desc:"Experienced all possible romances"},
+    {id:"alistair", name:"First Knight", gs:10, desc:"Romanced Alistair", how:"Female Warden only."},
+    {id:"morrigan", name:"Witch Gone Wild", gs:10, desc:"Romanced Morrigan", how:"Male only. Gift the grimoire (Bodahn) + mirror (Orzammar Commons vendor)."},
+    {id:"zevran", name:"Easy Lover", gs:10, desc:"Romanced Zevran", how:"Easiest — just talk through all his dialogue."},
+    {id:"leliana", name:"Wine, Woman, and Song", gs:10, desc:"Romanced Leliana", how:"Do her FIRST / solo that run."}
+  ]
+},
+
+/* ---------------- LEVEL 20 ---------------- */
+{
+  id:"caps", num:"10", title:"Class Level-20 Caps", count:true,
+  notes:[{cls:"warden",h:"Use the XP glitch",html:"Don't replay the game three times. Spin up a warrior, rogue and mage throwaway, run the Tainted Blood XP glitch to level 20, let the achievement pop, delete. One of these can double as an origin intro or the Morrigan male romance."}],
+  items:[
+    {id:"warrior20", name:"Master of Arms", gs:25, desc:"Reached level 20 as a warrior"},
+    {id:"rogue20", name:"Shadow", gs:25, desc:"Reached level 20 as a rogue"},
+    {id:"mage20", name:"Archmage", gs:25, desc:"Reached level 20 as a mage", how:"Pops naturally on your main run."}
+  ]
+},
+
+/* ============== DLC ============== */
+{
+  id:"dlc_keep", num:"D1", title:"DLC · Warden's Keep (Soldier's Peak)", count:true,
+  notes:[{cls:"warden",h:"In-game DLC",html:"Accessible after your first camp visit. Accept Avernus's blood research for Diabolist (also unlocks the Reaver spec)."}],
+  items:[
+    {id:"peak", name:"Master of the Peak", gs:25, desc:"Completed Soldier's Peak"},
+    {id:"diabolist", name:"Diabolist", gs:25, desc:"Took advantage of Avernus's research", secret:true,
+      how:"Choose to let Avernus continue his blood-magic research."}
+  ]
+},
+{
+  id:"dlc_stone", num:"D2", title:"DLC · The Stone Prisoner (Shale)", count:true,
+  notes:[{cls:"blood",h:"Don't lose Shale",html:"To keep Shale (and finish Stone's Lament) you must DESTROY the Anvil of the Void when given the choice — preserving it makes Shale leave."}],
+  items:[
+    {id:"honnleath", name:"Rock and a Hard Place", gs:25, desc:"Completed The Golem in Honnleath"},
+    {id:"shalequest", name:"Stone's Lament", gs:25, desc:"Completed A Golem's Memories", secret:true}
+  ]
+},
+{
+  id:"dlc_ostagar", num:"D3", title:"DLC · Return to Ostagar", count:true,
+  notes:[{cls:"warden",h:"Also helps Traveler",html:"In-game DLC; do it before the endgame."}],
+  items:[
+    {id:"ostagarogre", name:"In War, Victory", gs:25, desc:"Defeated the ogre that killed King Cailan", secret:true}
+  ]
+},
+{
+  id:"dlc_awakening", num:"D4", title:"DLC · Awakening (Expansion)", count:true,
+  notes:[{cls:"warden",h:"Continue your Warden",html:"A full expansion — also where the level cap rises to 30. Import a Warden who has both endings to grant Perfectionist."}],
+  items:[
+    {id:"vigil_up", name:"The Enduring Vigil", gs:30, desc:"Acquired all upgrades for Vigil's Keep"},
+    {id:"kalhirol", name:"Savior of Kal'Hirol", gs:30, desc:"Destroyed the broodmothers in Kal'Hirol", secret:true},
+    {id:"silverite", name:"Blind Vengeance", gs:30, desc:"Escaped the silverite mines", secret:true},
+    {id:"baroness", name:"Pride Before The Fall", gs:30, desc:"Defeated the baroness", secret:true},
+    {id:"amaranthine", name:"Amaranthine's Last Hope", gs:25, desc:"Saved the city of Amaranthine", secret:true,
+      how:"You must choose to defend the City — this conflicts with Keeper of the Vigil, so do them on separate saves."},
+    {id:"keepvigil", name:"Keeper of the Vigil", gs:25, desc:"Saved Vigil's Keep", secret:true,
+      how:"Defend the Keep instead of the city — save-scum the two."},
+    {id:"awakening", name:"Awakening", gs:50, desc:"Completed Awakening"},
+    {id:"cmdgrey", name:"Commander of the Grey", gs:30, desc:"Reached level 30"}
+  ]
+},
+{
+  id:"dlc_darkspawn", num:"D5", title:"DLC · Darkspawn Chronicles", count:true,
+  notes:[{cls:"blood",h:"Ogre's Keeper is fragile",html:"Keep the initial ogre thrall ALIVE the entire module — if it dies you restart the DLC. Enthralling needs max approval from all six thrall types: Genlock, Hurlock, Ogre, Shriek, Hurlock Emissary, Blight Wolf."}],
+  items:[
+    {id:"banethedas", name:"Bane of Thedas", gs:25, desc:"Killed Ferelden's last Grey Warden"},
+    {id:"enthralling", name:"Enthralling", gs:25, desc:"Max approval from all thrall types", secret:true,
+      how:"Genlock, Hurlock, Ogre, Shriek, Hurlock Emissary, Blight Wolf — only these six count."},
+    {id:"ogrekeeper", name:"Ogre's Keeper", gs:25, desc:"Kept the initial ogre alive all module", secret:true, miss:true}
+  ]
+},
+{
+  id:"dlc_leliana", num:"D6", title:"DLC · Leliana's Song", count:true,
+  notes:[{cls:"blood",h:"Two missables",html:"Provocateur needs every piece of the Battledress collected as you go; Vendetta needs a specific choice against Guard Captain Eams. Follow a collectibles map."}],
+  items:[
+    {id:"provocateur", name:"Provocateur", gs:50, desc:"Assembled the Battledress of the Provocateur", miss:true},
+    {id:"turningpoint", name:"Turning Point", gs:25, desc:"Heard Leliana's version of her betrayal"},
+    {id:"vendetta", name:"Vendetta", gs:25, desc:"Destroyed the career of Guard Captain Eams", miss:true}
+  ]
+},
+{
+  id:"dlc_amgarrak", num:"D7", title:"DLC · The Golems of Amgarrak", count:true,
+  notes:[{cls:"diff",h:"Difficulty matters here",html:"Grim Reaper needs the Harvester beaten on Hard or Nightmare. Play the module on Casual, then bump difficulty just for the final fight. A Secret Stitched Together needs every research note."}],
+  items:[
+    {id:"reaper", name:"Reaper", gs:25, desc:"Defeated the Harvester"},
+    {id:"grimreaper", name:"Grim Reaper", gs:50, desc:"Defeated the Harvester on Hard/Nightmare"},
+    {id:"notes_amg", name:"A Secret Stitched Together", gs:25, desc:"Gathered all research notes in Amgarrak", miss:true}
+  ]
+},
+{
+  id:"dlc_witch", num:"D8", title:"DLC · Witch Hunt", count:true,
+  notes:[{cls:"diff",h:"One hard fight + collectibles",html:"Varterral's Fall needs the varterral beaten on Hard or Nightmare — bump difficulty for that fight only. A Time of Wood and Stone needs all the Cadash Thaig lore."}],
+  items:[
+    {id:"varterral", name:"Varterral's Fall", gs:25, desc:"Defeated the varterral on Hard/Nightmare"},
+    {id:"witchhunter", name:"Witch Hunter", gs:25, desc:"Completed Witch Hunt"},
+    {id:"cadash", name:"A Time of Wood and Stone", gs:25, desc:"Gathered the lost lore of Cadash Thaig", miss:true},
+    {id:"scrying", name:"Through the Looking Glass", gs:25, desc:"Completed the scrying ritual"}
+  ]
+}
+];
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const STORE_KEY="dao100_v1";
+let state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+function save(){localStorage.setItem(STORE_KEY, JSON.stringify(state));}
+
+const main=document.getElementById("main");
+const qn=document.getElementById("quicknav");
+
+function noteHTML(n){
+  return `<div class="note ${n.cls}"><h4>${n.h}</h4><p>${n.html}</p></div>`;
+}
+
+ACTS.forEach(act=>{
+  // quicknav
+  const a=document.createElement("a");a.href="#"+act.id;a.textContent=act.num+" · "+act.title.replace(/^DLC · /,"");qn.appendChild(a);
+
+  const sec=document.createElement("section");
+  sec.className="act";sec.id=act.id;
+  let body="";
+  (act.notes||[]).forEach(n=>body+=noteHTML(n));
+
+  // builds
+  if(act.builds){
+    act.builds.forEach(b=>{
+      body+=`<details class="build"><summary>${b.name}</summary><div class="build-body">${b.body}</div></details>`;
+    });
+  }
+
+  // items
+  act.items.forEach(it=>{
+    if(it.counter){
+      body+=counterRow(it);
+    } else if(it.sub){
+      body+=subRow(it);
+    } else {
+      body+=achRow(it);
+    }
+  });
+
+  sec.innerHTML=`
+    <div class="act-head" data-toggle>
+      <span class="act-num">${act.num}</span>
+      <span class="act-title">${act.title}</span>
+      <span class="act-count" data-count="${act.id}"></span>
+      <span class="act-chev">▾</span>
+    </div>
+    <div class="act-body">${body}</div>`;
+  main.appendChild(sec);
+});
+
+function tagFor(it){
+  let t="";
+  if(it.secret) t+=`<span class="tag secret">secret</span>`;
+  if(it.miss) t+=`<span class="tag miss">missable</span>`;
+  return t;
+}
+function achRow(it){
+  const done=state[it.id]?"checked":"";
+  return `<div class="ach ${state[it.id]?'done':''}" data-row="${it.id}">
+    <label><input type="checkbox" data-ach="${it.id}" ${done}><span class="box"></span></label>
+    <div class="ach-text">
+      <div><span class="ach-name">${it.name}</span><span class="ach-gs">${it.gs}ᴳ</span>${tagFor(it)}</div>
+      <div class="ach-desc">${it.desc}</div>
+      ${it.how?`<div class="ach-how">${it.how}</div>`:""}
+    </div></div>`;
+}
+function counterRow(it){
+  const val=state["c_"+it.id]||0;
+  const done=val>=it.counter.target;
+  return `<div class="ach ${done?'done':''}" data-row="${it.id}">
+    <label><input type="checkbox" data-ach="${it.id}" ${done?'checked':''} data-auto="1"><span class="box"></span></label>
+    <div class="ach-text">
+      <div><span class="ach-name">${it.name}</span><span class="ach-gs">${it.gs}ᴳ</span>${tagFor(it)}</div>
+      <div class="ach-desc">${it.desc}</div>
+      <div class="counter">
+        <button data-dec="${it.id}">−</button>
+        <span class="val"><span data-val="${it.id}">${val}</span> / ${it.counter.target}</span>
+        <button data-inc="${it.id}">+</button>
+        <span class="lbl">${it.counter.label}</span>
+      </div>
+    </div></div>`;
+}
+function subRow(it){
+  let subs="";
+  it.sub.forEach((grp,gi)=>{
+    if(grp.head) subs+=`<div class="sub-sublabel ${grp.safe?'safe':''}">${grp.head}</div>`;
+    subs+=`<div class="subgrid">`;
+    grp.list.forEach((label,li)=>{
+      const key="s_"+it.id+"_"+gi+"_"+li;
+      const ck=state[key]?"checked":"";
+      const isMiss=grp.miss?"miss":"";
+      const ckd=state[key]?"checked":"";
+      subs+=`<div class="subitem ${isMiss} ${state[key]?'checked':''}" data-subrow="${key}">
+        <label><input type="checkbox" data-sub="${key}" data-parent="${it.id}" ${ck}><span class="sbox"></span></label>
+        <span class="stext">${label}</span></div>`;
+    });
+    subs+=`</div>`;
+  });
+  const done=state[it.id]?"checked":"";
+  return `<div class="ach ${state[it.id]?'done':''}" data-row="${it.id}">
+    <label><input type="checkbox" data-ach="${it.id}" ${done}><span class="box"></span></label>
+    <div class="ach-text">
+      <div><span class="ach-name">${it.name}</span><span class="ach-gs">${it.gs}ᴳ</span>${tagFor(it)}</div>
+      <div class="ach-desc">${it.desc}</div>
+      ${subs}
+    </div></div>`;
+}
+
+/* ---- toolbar ---- */
+const tb=document.createElement("div");tb.className="toolbar";
+tb.innerHTML=`
+  <button id="expandAll">Expand all</button>
+  <button id="collapseAll">Collapse all</button>
+  <button id="resetAll">Reset progress</button>
+  <span class="right" id="lastNote"></span>`;
+main.insertBefore(tb, main.firstChild);
+
+/* ============================================================
+   INTERACTION
+   ============================================================ */
+const TOTAL = ACTS.reduce((s,a)=>s+a.items.length,0);
+const TOTAL_GS = ACTS.reduce((s,a)=>s+a.items.reduce((x,i)=>x+(i.gs||0),0),0);
+document.getElementById("ptotal").textContent=TOTAL;
+
+function isAchDone(id){return !!state[id];}
+
+function recalc(){
+  let done=0,gs=0;
+  ACTS.forEach(a=>{
+    let adone=0;
+    a.items.forEach(it=>{
+      if(state[it.id]){done++;adone++;gs+=it.gs||0;}
+    });
+    const el=document.querySelector(`[data-count="${a.id}"]`);
+    if(el) el.textContent = a.items.length? `${adone}/${a.items.length}` : "";
+  });
+  const pct = TOTAL? Math.round(done/TOTAL*100):0;
+  document.getElementById("progbar").style.width=pct+"%";
+  document.getElementById("pdone").textContent=done;
+  document.getElementById("pgs").textContent=gs;
+}
+
+main.addEventListener("click",e=>{
+  const t=e.target;
+  // collapse toggles
+  if(t.closest("[data-toggle]")){
+    t.closest(".act").classList.toggle("collapsed");return;
+  }
+});
+
+main.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.ach){
+    state[t.dataset.ach]=t.checked;
+    const row=t.closest(".ach");if(row)row.classList.toggle("done",t.checked);
+    save();recalc();
+  }
+  if(t.dataset.sub){
+    state[t.dataset.sub]=t.checked;
+    const sr=t.closest(".subitem");if(sr)sr.classList.toggle("checked",t.checked);
+    save();
+  }
+});
+
+main.addEventListener("click",e=>{
+  const t=e.target;
+  const inc=t.dataset.inc, dec=t.dataset.dec;
+  const id=inc||dec; if(!id)return;
+  const it=ACTS.flatMap(a=>a.items).find(x=>x.id===id);
+  if(!it)return;
+  let v=state["c_"+id]||0;
+  v += inc?1:-1; if(v<0)v=0;
+  state["c_"+id]=v;
+  document.querySelector(`[data-val="${id}"]`).textContent=v;
+  const auto = v>=it.counter.target;
+  state[id]=auto;
+  const cb=document.querySelector(`[data-ach="${id}"]`);
+  if(cb)cb.checked=auto;
+  const row=cb? cb.closest(".ach"):null; if(row)row.classList.toggle("done",auto);
+  save();recalc();
+});
+
+document.getElementById("expandAll").onclick=()=>document.querySelectorAll(".act").forEach(a=>a.classList.remove("collapsed"));
+document.getElementById("collapseAll").onclick=()=>document.querySelectorAll(".act").forEach(a=>a.classList.add("collapsed"));
+document.getElementById("resetAll").onclick=()=>{
+  if(confirm("Reset all progress on this device? This can't be undone.")){
+    state={};save();
+    document.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);
+    document.querySelectorAll("[data-val]").forEach(v=>v.textContent="0");
+    document.querySelectorAll(".ach").forEach(r=>r.classList.remove("done"));
+    document.querySelectorAll(".subitem").forEach(r=>r.classList.remove("checked"));
+    recalc();
+  }
+};
+
+recalc();
+</script>
+</body>
+</html>
